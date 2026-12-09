@@ -15,6 +15,7 @@ from .modelos import Actividad, FORMATO_FECHA, Recurso
 from .planificacion import Asignacion, Planificacion
 from .recursos import recursos
 from .reglas import MotorReglas
+from .sesion import sesion                          # CAMBIO RF-10
 
 # Planificaciones creadas durante la sesión: {id: Planificacion}
 planificaciones: Dict[str, Planificacion] = {}
@@ -44,10 +45,13 @@ def ejecutar_algoritmo_inicial() -> None:
         return
 
     print("Procesando...")
-    id_plan = f"E{sum(1 for p in planificaciones if p.startswith('E')) + 1:03d}"
+    id_plan = sesion.siguiente_id_ejecucion()       # CAMBIO RF-10: ID único también entre sesiones
     resultado = ejecutar(AlgoritmoGreedy(), recursos, actividades, id_plan, motor)
     plan = resultado.planificacion
     planificaciones[id_plan] = plan
+    sesion.registrar_resultado(                     # CAMBIO RF-10: queda lista para el historial
+        resultado, AlgoritmoGreedy.nombre,
+        {"criterio": "prioridad; empates por fecha límite e ID"})
 
     retrasos = {r.actividad_id: r.horas for r in resultado.informe.retrasos}
 
@@ -74,7 +78,8 @@ def ejecutar_algoritmo_inicial() -> None:
         for actividad_id, motivo in sorted(plan.pendientes.items()):
             print(f"- {actividad_id}: {motivo}")
 
-    print(f"\nPlanificación {id_plan} guardada. Puede revisarla en «Validar planificación».")
+    print(f"\nPlanificación {id_plan} lista en memoria. Puede revisarla en «Validar planificación»"
+          " y guardarla en «Historial y persistencia».")  # CAMBIO RF-10
 
 
 # RF-03: VALIDAR PLANIFICACIÓN
@@ -121,7 +126,7 @@ def validar_planificacion() -> None:
         print("  Ninguno")
 
 
-# DATOS DE DEMOSTRACIÓN (temporal, hasta que exista RF-08)
+# DATOS DE DEMOSTRACIÓN (ahora se ofrece desde «Escenarios», RF-08)
 
 def cargar_datos_demo() -> None:
     print("\n========== DATOS DE DEMOSTRACIÓN ==========")
