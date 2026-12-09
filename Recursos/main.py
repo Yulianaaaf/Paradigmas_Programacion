@@ -26,7 +26,7 @@ class OpcionMenu:
 
 
 def modulo_de_companero(modulo: str, funcion: str, descripcion: str) -> Callable[[], None]:
-        def accion() -> None:
+    def accion() -> None:
         nombre_completo = f"{__package__}.{modulo}"
         try:
             menu = importlib.import_module(nombre_completo)
