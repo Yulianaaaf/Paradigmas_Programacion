@@ -147,6 +147,13 @@ def algoritmos_registrados() -> List[str]:
 
 def crear_planificador(algoritmo: str, parametros: Mapping[str, Any],
                        semilla: Optional[int]) -> Planificador:
+    if algoritmo == "Algoritmo genético" and algoritmo not in _fabricas:
+        from ..algoritmo_genetico import AlgoritmoGenetico
+
+        registrar_planificador(
+            AlgoritmoGenetico.nombre,
+            lambda p, s: AlgoritmoGenetico(**p, semilla=s),
+        )
     if algoritmo not in _fabricas:
         raise ValueError(f"No hay un planificador registrado para «{algoritmo}». "
                          f"Disponibles: {', '.join(algoritmos_registrados())}")

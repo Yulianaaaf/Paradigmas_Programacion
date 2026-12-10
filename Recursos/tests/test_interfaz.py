@@ -1,6 +1,7 @@
 from .. import main as menu_principal
 from ..escenarios.generador import generar_escenario
 from ..main import OpcionMenu, ejecutar_opcion
+from ..main import modulo_de_companero
 
 
 def test_genetico_sin_escenario_pide_cargar_o_generar(teclado, capsys, sesion_limpia):
@@ -11,13 +12,10 @@ def test_genetico_sin_escenario_pide_cargar_o_generar(teclado, capsys, sesion_li
     assert "Saliendo del sistema" in salida
 
 
-def test_opcion_de_companero_pendiente_no_rompe_el_menu(teclado, capsys, sesion_limpia):
-    sesion_limpia.cargar_escenario(generar_escenario("pequeno", 2026))
-    teclado("6", "", "9", "", "0")
-    menu_principal.main()
+def test_modulo_de_companero_inexistente_no_rompe_el_menu(capsys):
+    modulo_de_companero("inexistente", "funcion", "la opción de prueba")()
     salida = capsys.readouterr().out
-    assert "Opción pendiente: El algoritmo genético (RF-05)" in salida
-    assert "Opción pendiente: La comparación de resultados (RF-09)" in salida
+    assert "Opción pendiente: la opción de prueba" in salida
 
 
 def test_error_inesperado_se_informa_sin_decir_exito(teclado, capsys, sesion_limpia):
